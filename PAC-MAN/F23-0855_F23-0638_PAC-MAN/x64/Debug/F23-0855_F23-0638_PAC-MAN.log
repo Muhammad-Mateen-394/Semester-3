@@ -1,0 +1,9 @@
+﻿  F23-0855_F23-0638_Source.cpp
+D:\visual studio projects\F23-0855_F23-0638_PAC-MAN\F23-0855_F23-0638_PAC-MAN\F23-0855_F23-0638_Source.cpp(5,68): warning C4244: 'return': conversion from '_Rep' to 'double', possible loss of data
+D:\visual studio projects\F23-0855_F23-0638_PAC-MAN\F23-0855_F23-0638_PAC-MAN\F23-0855_F23-0638_Source.cpp(5,68): warning C4244:         with
+D:\visual studio projects\F23-0855_F23-0638_PAC-MAN\F23-0855_F23-0638_PAC-MAN\F23-0855_F23-0638_Source.cpp(5,68): warning C4244:         [
+D:\visual studio projects\F23-0855_F23-0638_PAC-MAN\F23-0855_F23-0638_PAC-MAN\F23-0855_F23-0638_Source.cpp(5,68): warning C4244:             _Rep=__int64
+D:\visual studio projects\F23-0855_F23-0638_PAC-MAN\F23-0855_F23-0638_PAC-MAN\F23-0855_F23-0638_Source.cpp(5,68): warning C4244:         ]
+D:\visual studio projects\F23-0855_F23-0638_PAC-MAN\F23-0855_F23-0638_PAC-MAN\F23-0855_F23-0638_Source.cpp(448,21): warning C4838: conversion from 'int' to 'SHORT' requires a narrowing conversion
+D:\visual studio projects\F23-0855_F23-0638_PAC-MAN\F23-0855_F23-0638_PAC-MAN\F23-0855_F23-0638_Source.cpp(448,24): warning C4838: conversion from 'int' to 'SHORT' requires a narrowing conversion
+  F23-0855_F23-0638_PAC-MAN.vcxproj -> D:\visual studio projects\F23-0855_F23-0638_PAC-MAN\x64\Debug\F23-0855_F23-0638_PAC-MAN.exe

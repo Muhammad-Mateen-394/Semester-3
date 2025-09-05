@@ -1,0 +1,891 @@
+[org 0x0100]
+jmp start
+
+count: dd 0, 0
+
+ e1: db "  _____          __  __ ______    ______      ________ _____   ",0
+ e2: db " / ____|   /\   |  \/  |  ____|  / __ \ \    / /  ____|  __ \  ",0
+ e3: db "| |  __   /  \  | \  / | |__    | |  | \ \  / /| |__  | |__| | ",0
+ e4: db "| | |_ | / /\ \ | |\/| |  __|   | |  | |\ \/ / |  __| |  _  /  ",0
+ e5: db "| |__| |/ ____ \| |  | | |____  | |__| | \  /  | |____| | \ \  ",0
+ e6: db " \_____/_/    \_\_|  |_|______|  \____/   \/   |______|_|  \_\ ",0
+
+
+ l1: db "   _____ _____ _   _  _____   _____   ____  _   _  _____ ",0
+ l2: db "  |  __ \_   _| \ | |/ ____| |  __ \ / __ \| \ | |/ ____|",0
+ l3: db "  | |__| || | |  \| | |  __  | |__| | |  | |  \| | |  __ ",0
+ l4: db "  |  ___/ | | | . ` | | |_ | |  ___/| |  | | . ` | | |_ |",0
+ l5: db "  | |    _| |_| |\  | |__| | | |    | |__| | |\  | |__| |",0
+ l6: db "  |_|   |_____|_| \_|\_____| |_|     \____/|_| \_|\_____|",0
+                                                        
+                                                        
+instruction_heading: db "---------INSTRUCTIONS---------",0
+
+i1: db "Player 1                           Player 2",0
+i2: db "Press 'W' to move up               Press 'I' to move up",0
+i3: db "Press 'S' to move down             Press 'K' to move down",0
+
+
+names: db    "Muhammad Mateen                Dania Usman",0
+roll_num: db "  23F-0638                    23F-0831",0
+press_p: db "PRESS 'P' TO CONTINUE ",0
+
+is_game_end: dw 0
+ball_pos: dw 1690
+u_d: dw -1
+r_l: dw 2
+horizontal_end: dw -160, -2
+
+go_down: db 1,1
+s: dw 6, 152
+e: dw -154, -8
+lenght: dw 5
+
+w_key: db 'w'
+s_key: db 's'
+i_key: db 'i'
+k_key: db 'k'
+p_key: db 'p'
+exit_key: db 27
+
+p1_score: db 0      ;score for player 1
+p2_score: db 0     ;score for player 2
+
+player1: db "player 1 won",0
+player2: db "player 2 won",0
+
+
+clear_scr:
+    push ax
+    push es
+    push di
+    mov ax, 0xb800
+    mov es, ax
+    mov di, 0
+clr1:
+    mov word [es:di], 0x0FDB
+    add di, 2
+
+    call delay
+
+    cmp di, 4000
+    jne clr1
+    pop di
+    pop es
+    pop ax
+    ret
+
+clrscr:    
+    push ax
+    push es
+    push di
+    mov ax, 0xb800
+    mov es, ax
+    mov di, 0
+clr:
+    mov word [es:di], 0x0720
+    add di, 2
+    cmp di, 4000
+    jne clr
+    pop di
+    pop es
+    pop ax
+    ret
+
+printstr: push bp
+mov bp, sp
+push es
+push ax
+push cx
+push si
+push di
+push ds
+pop es ; load ds in es
+mov di, [bp+4] ; point di to string
+mov cx, 0xffff ; load maximum number in cx
+xor al, al ; load a zero in al
+repne scasb ; find zero in the string
+mov ax, 0xffff ; load maximum number in ax
+sub ax, cx ; find change in cx
+dec ax ; exclude null from length
+jz exit ; no printing if string is empty
+mov cx, ax ; load string length in cx
+mov ax, 0xb800
+mov es, ax ; point es to video base
+mov al, 80 ; load al with columns per row
+mul byte [bp+8] ; multiply with y position
+add ax, [bp+10] ; add x position
+shl ax, 1 ; turn into byte offset
+mov di,ax ; point di to required location
+mov si, [bp+4] ; point si to string
+mov ah, [bp+6] ; load attribute in ah
+cld ; auto increment mode
+nextchar: 
+lodsb ; load next char in al
+stosw ; print char/attribute pair
+loop nextchar ; repeat for the whole string
+exit: pop di
+pop si
+pop cx
+pop ax
+pop es
+pop bp
+ret 8
+
+delay:
+    mov dword[count],3000
+n:
+	dec dword[count]
+	cmp dword[count],0
+	jne  n
+    ret
+
+
+print_line:
+    push ax
+    push es
+    push di
+    push cx 
+
+    mov ax, 0xb800
+    mov es, ax
+    mov di, 78
+    mov cx, 25
+next_line:
+    mov word [es:di], 0x03DB
+    add di, 160
+    loop next_line
+
+    pop cx
+    pop di
+    pop es
+    pop ax
+    ret 
+
+print_ping:
+    push bp
+    mov bp, sp
+    push ax
+    push es
+    push di
+    push cx 
+
+    mov ax, 0xb800
+    mov es, ax
+    mov di, [bp+4]
+    mov cx, word[lenght]
+next_ping:
+    mov word [es:di], 0x03DB
+    add di, 160
+    loop next_ping
+
+    pop cx
+    pop di
+    pop es
+    pop ax
+    pop bp
+    ret 2
+
+print_ball:
+    push bp
+    mov bp, sp
+    push ax
+    push es
+    push di
+    push cx 
+
+    mov ax, 0xb800
+    mov es, ax
+    mov di, [bp+4]
+    mov cx, 5
+
+    mov word [es:di], 0x034F
+
+    pop cx
+    pop di
+    pop es
+    pop ax
+    pop bp
+    ret 2
+
+print_space:
+    push bp
+    mov bp, sp
+    push ax
+    push es
+    push di
+    push cx 
+
+    mov ax, 0xb800
+    mov es, ax
+    mov di, [bp+4]
+    mov cx, 5
+
+    mov word [es:di], 0x0FDB
+
+    pop cx
+    pop di
+    pop es
+    pop ax
+    pop bp
+    ret 2
+
+print_banner:
+
+    push 11 ; x
+    push 5 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, l1
+    push ax 
+    call printstr 
+
+    push 11 ; x
+    push 6 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, l2
+    push ax 
+    call printstr 
+
+    push 11 ; x
+    push 7 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, l3
+    push ax 
+    call printstr 
+
+    push 11 ; x
+    push 8 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, l4
+    push ax 
+    call printstr 
+
+    push 11 ; x
+    push 9 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, l5
+    push ax 
+    call printstr 
+
+    push 11 ; x
+    push 10 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, l6
+    push ax 
+    call printstr 
+
+    push 18 ; x
+    push 14 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, names
+    push ax 
+    call printstr 
+
+     push 18 ; x
+    push 16 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, roll_num
+    push ax 
+    call printstr 
+
+
+    push 28 ; x
+    push 21 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, press_p
+    push ax 
+    call printstr 
+
+    ret
+
+print_instructions:
+
+    push 25 ; x
+    push 5 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, instruction_heading
+    push ax 
+    call printstr 
+
+    push 15 ; x
+    push 10 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, i1
+    push ax 
+    call printstr 
+
+    push 15 ; x
+    push 12 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, i2
+    push ax 
+    call printstr 
+
+    push 15 ; x
+    push 13 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, i3
+    push ax 
+    call printstr
+
+    push 28 ; x
+    push 21 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, press_p
+    push ax 
+    call printstr 
+
+    ret
+
+print_game_over:
+
+    push 9 ; x
+    push 5 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, e1
+    push ax 
+    call printstr 
+
+    push 9 ; x
+    push 6 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, e2
+    push ax 
+    call printstr 
+
+    push 9 ; x
+    push 7 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, e3
+    push ax 
+    call printstr 
+
+    push 9 ; x
+    push 8 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, e4
+    push ax 
+    call printstr 
+
+    push 9 ; x
+    push 9 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, e5
+    push ax 
+    call printstr 
+
+    push 9 ; x
+    push 10 ; y
+    mov ax, 0x03 
+    push ax 
+    mov ax, e6
+    push ax 
+    call printstr 
+
+    ret
+    
+
+ball_movement:
+    push bp
+    mov bp, sp
+    sub sp, 4
+    push ax
+    push cx 
+
+    mov ax, 160 ; up or down
+    mul word[u_d]
+    mov word[bp-2], ax
+
+    mov ax, 2 ; right or left
+    mul word[r_l]
+    mov word[bp-4], ax
+
+    ; adds horizontal change
+    add word[ball_pos], ax
+
+    ; adds vertical change
+    mov ax, word[bp-2]
+    add word[ball_pos], ax
+    
+
+    cmp word[ball_pos], 0
+    jle upper_lower_horizontal
+
+    cmp word[ball_pos], 3998
+    jge upper_lower_horizontal
+
+    ; checks the left and right border if not touching upper or lower border
+    jmp check_borders
+
+    upper_lower_horizontal:
+    mov ax , -1
+    mul word[u_d]
+    mov word[u_d], ax
+    jmp b1
+
+
+check_borders:
+    ; check if the ball has touched the wall
+    mov cx, 28
+    mov ax , word[horizontal_end]
+
+check_left_border:
+    cmp word[ball_pos], ax
+    add word[p2_score],1
+    cmp word[p2_score],5
+    je end_game
+    add ax, 160
+
+    loop check_left_border
+
+
+    ; check if the ball has touched the wall
+    mov cx, 28
+    mov ax , word[horizontal_end+2]
+
+check_right_border:
+    cmp word[ball_pos], ax
+    je end_game
+    add ax, 160
+
+    loop check_right_border
+
+    ; check if players if not touching the right left borders
+    mov ax, word[s]  ; p1
+    jmp p1_check_up_1
+
+end_game:
+    mov word[is_game_end], 1
+    jmp b1
+
+    ;; checks p1 up 1
+p1_check_up_1:
+    push ax
+    cmp word[ball_pos], ax
+    je p1_vertical_up_1  
+
+    sub ax, 2
+    cmp word[ball_pos], ax
+    je p1_vertical_up_1   
+
+    pop ax 
+    add ax, 160
+
+    ;; checks p1 up 2
+p1_check_up_2:
+    push ax
+    cmp word[ball_pos], ax
+    je p1_vertical_up_2
+
+    sub ax, 2
+    cmp word[ball_pos], ax
+    je p1_vertical_up_2
+
+    pop ax
+    add ax, 160
+
+    ;; checks p1 mid
+p1_check_mid:
+    push ax
+    cmp word[ball_pos], ax
+    je p1_vertical_mid
+
+    sub ax, 2
+    cmp word[ball_pos], ax
+    je p1_vertical_mid
+
+    pop ax
+    add ax, 160
+
+    ; checks p1 low 2
+p1_check_low_2:
+    push ax
+    cmp word[ball_pos], ax
+    je p1_vertical_low_2
+
+    sub ax, 2
+    cmp word[ball_pos], ax
+    je p1_vertical_low_2
+
+    pop ax
+    add ax, 160
+
+    ; checks p1 low 1
+p1_check_low_1:
+
+    cmp word[ball_pos], ax
+    je p1_vertical_low_1
+
+    sub ax, 2  
+    cmp word[ball_pos], ax
+    je p1_vertical_low_1
+
+
+    jmp p2_checks
+
+
+p1_vertical_up_1:
+    mov word[u_d], -2
+    mov word[r_l], 2
+    jmp b1
+
+p1_vertical_up_2:
+    mov word[u_d], -1
+    mov word[r_l], 2
+    jmp b1
+
+p1_vertical_mid:
+    mov word[u_d], 0
+    mov word[r_l], 2
+    jmp b1
+
+p1_vertical_low_2:
+    mov word[u_d], 1
+    mov word[r_l], 2
+    jmp b1
+
+p1_vertical_low_1:
+    mov word[u_d], 2
+    mov word[r_l], 2
+    jmp b1
+
+p2_checks:
+    mov ax, word[s+2]  ; p2
+
+     ;; checks p2 up 1
+p2_check_up_1:
+    push ax
+    cmp word[ball_pos], ax
+    je p2_vertical_up_1  
+
+    sub ax, 2
+    cmp word[ball_pos], ax
+    je p2_vertical_up_1   
+
+    pop ax 
+    add ax, 160
+
+    ;; checks p2 up 2
+p2_check_up_2:
+    push ax
+    cmp word[ball_pos], ax
+    je p2_vertical_up_2
+
+    sub ax, 2
+    cmp word[ball_pos], ax
+    je p2_vertical_up_2
+
+    pop ax
+    add ax, 160
+
+    ;; checks p2 mid
+p2_check_mid:
+    push ax
+    cmp word[ball_pos], ax
+    je p2_vertical_mid
+
+    sub ax, 2
+    cmp word[ball_pos], ax
+    je p2_vertical_mid
+
+    pop ax
+    add ax, 160
+
+    ; checks p2 low 2
+p2_check_low_2:
+    push ax
+    cmp word[ball_pos], ax
+    je p2_vertical_low_2
+
+    sub ax, 2
+    cmp word[ball_pos], ax
+    je p2_vertical_low_2
+
+    pop ax
+    add ax, 160
+
+    ; checks p2 low 1
+p2_check_low_1:
+
+    cmp word[ball_pos], ax
+    je p2_vertical_low_1
+
+    sub ax, 2  
+    cmp word[ball_pos], ax
+    je p2_vertical_low_1
+
+    jmp b1
+
+p2_vertical_up_1:
+    mov word[u_d], -2
+    mov word[r_l], -2
+    jmp b1
+
+p2_vertical_up_2:
+    mov word[u_d], -1
+    mov word[r_l], -2
+    jmp b1
+
+p2_vertical_mid:
+    mov word[u_d], 0
+    mov word[r_l], -2
+    jmp b1
+
+p2_vertical_low_2:
+    mov word[u_d], 1
+    mov word[r_l], -2
+    jmp b1
+
+p2_vertical_low_1:
+    mov word[u_d], 2
+    mov word[r_l], -2
+    jmp b1
+
+
+b1:
+    pop cx
+    pop ax
+    mov sp, bp
+    pop bp
+    ret
+
+p1:
+    cmp AL, [w_key]
+    je check_up1
+    cmp AL, [s_key]
+    je check_down1
+
+    jmp end1
+
+    check_down1:
+    cmp byte[go_down], 1
+    jne switch1
+    jmp run1
+
+    check_up1:
+    cmp byte[go_down], 0
+    jne switch1
+    jmp run1
+
+    run1:
+    cmp byte[go_down], 0
+    je up1
+    down1:
+    cmp word[s], 3203
+    je end1
+    add word[s], 160
+    add word[e], 160
+    jmp end1
+    up1:
+    cmp word[s], 6
+    je end1
+    sub word[s], 160
+    sub word[e], 160
+    jmp end1
+
+    switch1:
+    cmp byte[go_down], 1
+    je go_up1
+
+    godown1:
+    mov byte[go_down], 1
+    mov ax , word[s]
+    sub ax, 160
+    mov word[e], ax
+    jmp end1
+    go_up1:
+    mov byte[go_down], 0
+    mov ax , word[s]
+    add ax, 800
+    mov word[e], ax
+
+    end1:
+    ret 
+
+
+
+
+p2:
+    cmp AL, [i_key]
+    je check_up2
+    cmp AL, [k_key]
+    je check_down2
+
+    jmp end2
+    check_down2:
+    cmp byte[go_down+1], 1
+    jne switch2
+    jmp run2
+
+    check_up2:
+    cmp byte[go_down+1], 0
+    jne switch2
+    jmp run2
+
+    run2:
+    cmp byte[go_down+1], 0
+    je up2
+    down2:
+    cmp word[s+2], 3352
+    je end2
+    add word[s+2], 160
+    add word[e+2], 160
+    jmp end2
+    up2:
+    cmp word[s+2], 152  
+    je end2
+    sub word[s+2], 160
+    sub word[e+2], 160
+    jmp end2
+
+    switch2:
+    cmp byte[go_down+1], 1
+    je go_up2
+
+    godown2:
+    mov byte[go_down+1], 1
+    mov ax , word[s+2]
+    sub ax, 160
+    mov word[e+2], ax
+    jmp end2
+    go_up2:
+    mov byte[go_down+1], 0
+    mov ax , word[s+2]
+    add ax, 800
+    mov word[e+2], ax
+
+    end2:
+    ret
+
+start:
+    call clrscr
+
+    call print_banner
+
+loading_screen:
+    xor ax, ax
+    mov Ah, 0x01 
+    int 0x16 ; call BIOS keyboard service
+
+    jz loading_screen
+
+    xor ah, ah
+    int 16h
+
+    cmp al, byte[p_key]
+    je instruc
+
+    jmp loading_screen
+
+instruc:
+    call clrscr
+    call print_instructions
+
+
+instruction_screen:
+    xor ax, ax
+    mov Ah, 0x01 
+    int 0x16 ; call BIOS keyboard service
+
+    jz instruction_screen
+
+    xor ah, ah
+    int 16h
+
+    cmp al, byte[p_key]
+    je continue
+
+    jmp instruction_screen
+
+continue:
+    call clear_scr
+    call print_line
+
+    mov dx, 0
+
+game:
+
+    push word[s]
+    call print_ping
+    push word[s+2]
+    call print_ping
+
+    ;call delay
+
+
+    push word[e] 
+    call print_space
+    push word[e+2]
+    call print_space
+    
+    inc dx 
+   
+    push word[ball_pos]
+    call print_ball
+
+    cmp dx, 3000
+    jne not_move_ball
+
+    mov dx, 0
+    ;call delay
+    
+    push word[ball_pos]
+    call print_space
+
+    call ball_movement
+
+    cmp word[is_game_end], 1
+    je finish
+
+    push word[ball_pos]
+    call print_ball
+
+    call print_line
+not_move_ball:
+    xor ax, ax
+    mov Ah, 0x01 
+    int 0x16 ; call BIOS keyboard service
+
+    jz end
+
+    xor ah, ah
+    int 16h
+
+move:
+    cmp AL, [exit_key]
+    je finish
+
+    call p1
+    call p2
+
+    jmp end
+
+end:    
+    jmp game                                                              
+
+
+finish:
+    call clrscr
+    call print_game_over
+
+    mov ax, 0x4c00
+    int 0x21
